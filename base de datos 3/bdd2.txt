@@ -1,0 +1,105 @@
+
+EDITORIALES 
+db.editorial.insertOne({
+id_e:1111,
+  "nombre": "Cirus",
+  "país":"España"
+});
+db.editorial.insertOne({
+id_e:2222,
+  "nombre": "Orelly",
+  "país":"eeuu"
+});
+
+
+
+LIBROS
+db.libro.sertOne({
+id_l:9999,
+"titulo":"Calculo",
+"Autor":"Chingara",
+id_e:1111db.create
+});
+
+db.libro.insertOne({
+id_l:9999,
+"titulo":"Calculo",
+"Autor":"cigara",
+"Np":100,
+id_e:1111
+});
+db.libro.insertOne({
+id_l:7777,
+"titulo":"Lenguajes Formales",
+"Autor":"LicTorico",
+"Np":50,
+id_e:222
+});
+
+Consulta buscamos por orrelly 
+db.libro.aggregate([
+  { $match: { nombre: "Orelly" } },
+  { $lookup: {
+      from: "libro",
+      localField: "id_e",
+      foreignField: "id_e",
+      as: "libro"
+  }},
+  { $project: { nombre: 1, libros: 1, _id: 0 } }
+]);
+
+autre
+db.autor.insertOne({
+  "nombre": "Chingara",
+ });
+db.autor.insertOne({
+  "nombre": "LicTorico",
+ });
+db.autor.insertOne({
+  "nombre": "LicTeran",
+ });
+
+
+mostrra los libros de el autor chungara usando join 
+
+db.libro.aggregate([
+  {
+    $lookup: {
+      from: "autor",localField: "autor",        foreignField: "nombre", as:"info_autor"}},{$match:{"info_autor.nombre":"Chingara"}},{$project: {"titulo": 1,"Autor": 1,"_id": 0}}])
+
+db.libro.aggregate([
+  {
+    $lookup: {
+      from: "autor",          
+      localField: "Autor",foreignField: "nombre",as: "info_autor"           }
+  },
+  {
+    $match: {
+      "info_autor.nombre": "Cigara"      }
+  },
+  {
+    $project: {
+      "titulo": 1,"_id": 0}
+  }
+])
+
+
+
+db.autor.aggregate([
+  { $match: { nombre: "Cigara" } },
+  { $lookup: {
+      from: "libro",
+      localField: "nombre",
+      foreignField: "nombre",
+      as: "libros_autor"
+  }},
+  { $unwind: "$libros" },
+  { $lookup: {
+      from: "libro",
+      localField: "libros.libro_id",
+      foreignField: "id_l",
+      as: "detalle_libro"
+  }},
+  { $unwind: "$detalle_libro" },
+  { $project: { _id: 0, titulo: "$detalle_libro.titulo" } }
+])

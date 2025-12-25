@@ -1,0 +1,7 @@
+   EN HOME DE CAMBIO C:\Program Files\Java\jdk1.8.0_251 POR  
+C:\Program Files\Java\jdk-25
+
+
+
+para correr el dinamo
+&C:\Program` Files\Java\jdk-25\bin\java.exe -jar DynamoDBLocal.jar -sharedDb -port 9000 -inMemory

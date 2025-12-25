@@ -1,0 +1,253 @@
+-- Tablas
+CREATE TABLE estudiantes (
+    id_estudiante SERIAL PRIMARY KEY,
+    nombre VARCHAR(50),
+    apellido VARCHAR(50),
+    ci VARCHAR(20),
+    sexo CHAR(1),
+    fecha_nacimiento DATE,
+    direccion VARCHAR(100),
+    telefono VARCHAR(20),
+    email VARCHAR(50)
+);
+
+CREATE TABLE materias (
+    id_materia SERIAL PRIMARY KEY,
+    nombre VARCHAR(50),
+    sigla VARCHAR(20),
+    cantidadexamen VARCHAR(50),
+    facultad VARCHAR(50)
+);
+
+CREATE TABLE examenes (
+    id_examen SERIAL PRIMARY KEY,
+    id_materia INT REFERENCES materias(id_materia),
+    nombre VARCHAR(50),
+    fecha DATE
+);
+
+CREATE TABLE inscripciones (
+    id_inscripcion SERIAL PRIMARY KEY,
+    id_estudiante INT REFERENCES estudiantes(id_estudiante),
+    id_materia INT REFERENCES materias(id_materia),
+    semestre VARCHAR(10)
+);
+
+CREATE TABLE notas (
+    id_nota SERIAL PRIMARY KEY,
+    id_inscripcion INT REFERENCES inscripciones(id_inscripcion),
+    id_examen INT REFERENCES examenes(id_examen),
+    nota INT
+);
+
+CREATE TABLE pagos (
+    id_pago SERIAL PRIMARY KEY,
+    id_estudiante INT REFERENCES estudiantes(id_estudiante),
+    mes INT,
+    anio INT,
+    monto INT,
+    estado_pago VARCHAR(20)
+);
+-- Truncar primero si quieres limpiar
+TRUNCATE notas, pagos, inscripciones, examenes, materias, estudiantes RESTART IDENTITY CASCADE;
+
+-- Estudiantes
+INSERT INTO estudiantes (nombre, apellido, ci, sexo, fecha_nacimiento, direccion, telefono, email) VALUES
+('Fernando', 'Gomez', '700001', 'M', '2003-10-23', 'Calle Murillo 592', '68101901', 'fernando.gomez@mail.com'),
+('Maria', 'Vargas', '700002', 'F', '2004-03-09', 'Calle Camacho 504', '68101902', 'maria.vargas@mail.com'),
+('Pablo', 'Rojas', '700003', 'M', '2002-05-21', 'Calle Sucre 502', '68101903', 'pablo.rojas@mail.com'),
+('Laura', 'Mendez', '700004', 'F', '2001-11-15', 'Av. America 321', '68101904', 'laura.mendez@mail.com');
+
+-- Materias (Informática)
+INSERT INTO materias (nombre, sigla, cantidadexamen, facultad) VALUES
+('Programación I', 'INF-101', '3', 'Informatica'),
+('Base de Datos', 'INF-201', '3', 'Informatica'),
+('Redes', 'INF-301', '3', 'Informatica');
+
+-- Examenes (3 por materia)
+INSERT INTO examenes (id_materia, nombre, fecha) VALUES
+-- Programación I
+(1, 'Parcial 1', '2025-03-10'),
+(1, 'Parcial 2', '2025-04-15'),
+(1, 'Final', '2025-06-20'),
+-- BD
+(2, 'Parcial 1', '2025-03-12'),
+(2, 'Parcial 2', '2025-04-18'),
+(2, 'Final', '2025-06-22'),
+-- Redes
+(3, 'Parcial 1', '2025-03-14'),
+(3, 'Parcial 2', '2025-04-20'),
+(3, 'Final', '2025-06-25');
+
+-- Inscripciones (todos en 1er semestre 2025)
+INSERT INTO inscripciones (id_estudiante, id_materia, semestre) VALUES
+(1, 1, '2025-1'),
+(1, 2, '2025-1'),
+(2, 1, '2025-1'),
+(2, 3, '2025-1'),
+(3, 2, '2025-1'),
+(3, 3, '2025-1'),
+(4, 1, '2025-1'),
+(4, 2, '2025-1'),
+(4, 3, '2025-1');
+
+-- Notas (ejemplo: Fernando va mal en BD)
+INSERT INTO notas (id_inscripcion, id_examen, nota) VALUES
+-- Fernando en Programación I
+(1, 1, 65), (1, 2, 70), (1, 3, 80),
+-- Fernando en BD (no se presentó al 2 y 3)
+(2, 4, 20), (2, 5, NULL), (2, 6, NULL),
+
+-- Maria en Programación I
+(3, 1, 50), (3, 2, 40), (3, 3, 45),
+-- Maria en Redes
+(4, 7, 60), (4, 8, 30), (4, 9, 20),
+
+-- Pablo en BD
+(5, 4, 75), (5, 5, 80), (5, 6, 85),
+-- Pablo en Redes
+(6, 7, 70), (6, 8, 68), (6, 9, 72),
+
+-- Laura en Programación I
+(7, 1, 90), (7, 2, 88), (7, 3, 95),
+-- Laura en BD
+(8, 4, 85), (8, 5, 90), (8, 6, 88),
+-- Laura en Redes
+(9, 7, 78), (9, 8, 82), (9, 9, 80);
+
+-- Pagos (ej: Maria y Fernando atrasados)
+INSERT INTO pagos (id_estudiante, mes, anio, monto, estado_pago) VALUES
+-- Fernando (2 meses pendientes)
+(1, 3, 2025, 400, 'Pagado'),
+(1, 4, 2025, 400, 'Pendiente'),
+(1, 5, 2025, 400, 'Pendiente'),
+
+-- Maria (3 meses pendientes)
+(2, 3, 2025, 400, 'Pendiente'),
+(2, 4, 2025, 400, 'Pendiente'),
+(2, 5, 2025, 400, 'Pendiente'),
+
+-- Pablo (al día)
+(3, 3, 2025, 400, 'Pagado'),
+(3, 4, 2025, 400, 'Pagado'),
+(3, 5, 2025, 400, 'Pagado'),
+
+-- Laura (al día)
+(4, 3, 2025, 400, 'Pagado'),
+(4, 4, 2025, 400, 'Pagado'),
+(4, 5, 2025, 400, 'Pagado');
+
+
+-- Limpiar todo
+TRUNCATE notas, pagos, inscripciones, examenes, materias, estudiantes RESTART IDENTITY CASCADE;
+
+-- Estudiantes
+INSERT INTO estudiantes (nombre, apellido, ci, sexo, fecha_nacimiento, direccion, telefono, email) VALUES
+('Fernando', 'Gomez', '700001', 'M', '2003-10-23', 'Calle Murillo 592', '68101901', 'fernando.gomez@mail.com'),
+('Maria', 'Vargas', '700002', 'F', '2004-03-09', 'Calle Camacho 504', '68101902', 'maria.vargas@mail.com'),
+('Pablo', 'Rojas', '700003', 'M', '2002-05-21', 'Calle Sucre 502', '68101903', 'pablo.rojas@mail.com'),
+('Laura', 'Mendez', '700004', 'F', '2001-11-15', 'Av. America 321', '68101904', 'laura.mendez@mail.com'),
+('Carlos', 'Lopez', '700005', 'M', '2003-01-12', 'Av. Blanco Galindo 123', '68101905', 'carlos.lopez@mail.com'),
+('Ana', 'Torrez', '700006', 'F', '2004-06-20', 'Av. Villazon 876', '68101906', 'ana.torrez@mail.com'),
+('Diego', 'Perez', '700007', 'M', '2002-09-14', 'Calle Aroma 999', '68101907', 'diego.perez@mail.com'),
+('Sofia', 'Gutierrez', '700008', 'F', '2003-02-28', 'Calle Oquendo 450', '68101908', 'sofia.gutierrez@mail.com'),
+('Bruno', 'Aguilar', '700009', 'M', '2001-12-10', 'Av. Republica 765', '68101909', 'bruno.aguilar@mail.com'),
+('Valeria', 'Flores', '700010', 'F', '2003-07-05', 'Calle Libertad 234', '68101910', 'valeria.flores@mail.com');
+
+-- Materias
+INSERT INTO materias (nombre, sigla, cantidadexamen, facultad) VALUES
+('Programación I', 'INF-101', '3', 'Informatica'),
+('Base de Datos', 'INF-201', '3', 'Informatica'),
+('Redes', 'INF-301', '3', 'Informatica');
+
+-- Examenes (3 por materia)
+INSERT INTO examenes (id_materia, nombre, fecha) VALUES
+-- Programación I
+(1, 'Parcial 1', '2025-03-10'),
+(1, 'Parcial 2', '2025-04-15'),
+(1, 'Final', '2025-06-20'),
+-- BD
+(2, 'Parcial 1', '2025-03-12'),
+(2, 'Parcial 2', '2025-04-18'),
+(2, 'Final', '2025-06-22'),
+-- Redes
+(3, 'Parcial 1', '2025-03-14'),
+(3, 'Parcial 2', '2025-04-20'),
+(3, 'Final', '2025-06-25');
+
+-- Inscripciones
+INSERT INTO inscripciones (id_estudiante, id_materia, semestre) VALUES
+-- Fernando
+(1, 1, '2025-1'), (1, 2, '2025-1'),
+-- Maria
+(2, 1, '2025-1'), (2, 3, '2025-1'),
+-- Pablo
+(3, 2, '2025-1'), (3, 3, '2025-1'),
+-- Laura
+(4, 1, '2025-1'), (4, 2, '2025-1'), (4, 3, '2025-1'),
+-- Carlos
+(5, 1, '2025-1'),
+-- Ana
+(6, 2, '2025-1'),
+-- Diego
+(7, 1, '2025-1'), (7, 2, '2025-1'),
+-- Sofia
+(8, 3, '2025-1'),
+-- Bruno
+(9, 1, '2025-1'), (9, 3, '2025-1'),
+-- Valeria
+(10, 2, '2025-1');
+
+-- Notas
+INSERT INTO notas (id_inscripcion, id_examen, nota) VALUES
+-- Fernando
+(1, 1, 65), (1, 2, 70), (1, 3, 80),
+(2, 4, 20), (2, 5, NULL), (2, 6, NULL),
+-- Maria
+(3, 1, 50), (3, 2, 40), (3, 3, 45),
+(4, 7, 60), (4, 8, 30), (4, 9, 20),
+-- Pablo
+(5, 4, 75), (5, 5, 80), (5, 6, 85),
+(6, 7, 70), (6, 8, 68), (6, 9, 72),
+-- Laura
+(7, 1, 90), (7, 2, 88), (7, 3, 95),
+(8, 4, 85), (8, 5, 90), (8, 6, 88),
+(9, 7, 78), (9, 8, 82), (9, 9, 80),
+-- Carlos (abandona toda la materia, no se presenta)
+(10, 1, NULL), (10, 2, NULL), (10, 3, NULL),
+-- Ana (abandona BD, solo un examen mal)
+(11, 4, 25), (11, 5, NULL), (11, 6, NULL),
+-- Diego (todo bien)
+(12, 1, 80), (12, 2, 85), (12, 3, 90),
+(13, 4, 88), (13, 5, 87), (13, 6, 90),
+-- Sofia (regular en Redes)
+(14, 7, 60), (14, 8, 55), (14, 9, 40),
+-- Bruno (desigual)
+(15, 1, 45), (15, 2, 30), (15, 3, NULL),
+(16, 7, 80), (16, 8, 75), (16, 9, 70),
+-- Valeria (excelente en BD)
+(17, 4, 95), (17, 5, 90), (17, 6, 100);
+
+-- Pagos
+INSERT INTO pagos (id_estudiante, mes, anio, monto, estado_pago) VALUES
+-- Fernando (2 meses pendientes)
+(1, 3, 2025, 400, 'Pagado'), (1, 4, 2025, 400, 'Pendiente'), (1, 5, 2025, 400, 'Pendiente'),
+-- Maria (3 meses pendientes)
+(2, 3, 2025, 400, 'Pendiente'), (2, 4, 2025, 400, 'Pendiente'), (2, 5, 2025, 400, 'Pendiente'),
+-- Pablo (al día)
+(3, 3, 2025, 400, 'Pagado'), (3, 4, 2025, 400, 'Pagado'), (3, 5, 2025, 400, 'Pagado'),
+-- Laura (al día)
+(4, 3, 2025, 400, 'Pagado'), (4, 4, 2025, 400, 'Pagado'), (4, 5, 2025, 400, 'Pagado'),
+-- Carlos (deuda total, nunca pagó)
+(5, 3, 2025, 400, 'Pendiente'), (5, 4, 2025, 400, 'Pendiente'), (5, 5, 2025, 400, 'Pendiente'),
+-- Ana (deuda parcial, 2 meses)
+(6, 3, 2025, 400, 'Pagado'), (6, 4, 2025, 400, 'Pendiente'), (6, 5, 2025, 400, 'Pendiente'),
+-- Diego (todo pagado)
+(7, 3, 2025, 400, 'Pagado'), (7, 4, 2025, 400, 'Pagado'), (7, 5, 2025, 400, 'Pagado'),
+-- Sofia (1 mes pendiente)
+(8, 3, 2025, 400, 'Pendiente'), (8, 4, 2025, 400, 'Pagado'), (8, 5, 2025, 400, 'Pagado'),
+-- Bruno (3 meses pendientes)
+(9, 3, 2025, 400, 'Pendiente'), (9, 4, 2025, 400, 'Pendiente'), (9, 5, 2025, 400, 'Pendiente'),
+-- Valeria (todo pagado)
+(10, 3, 2025, 400, 'Pagado'), (10, 4, 2025, 400, 'Pagado'), (10, 5, 2025, 400, 'Pagado');
+

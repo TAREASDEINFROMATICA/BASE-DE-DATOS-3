@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ventas</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="p-4">
+
+<h1>Ventas</h1>
+
+<!-- Mensaje -->
+@if(session('adicion'))
+    <div class="alert alert-success">{{ session('adicion') }}</div>
+@endif
+
+<!-- Formulario de registro -->
+<form action="{{ route('ventas.registrar') }}" method="POST" class="mb-4">
+    @csrf
+    <div class="mb-2">
+        <label>Tipo de venta:</label>
+        <input type="text" name="tipo_venta" class="form-control" required>
+    </div>
+    <div class="mb-2">
+        <label>Fecha:</label>
+        <input type="date" name="fecha" class="form-control">
+    </div>
+    <div class="mb-2">
+        <label>Monto:</label>
+        <input type="number" name="monto" class="form-control" required>
+    </div>
+    <div class="mb-2">
+        <label>Vendedor:</label>
+        <input type="text" name="vendedor" class="form-control" required>
+    </div>
+    <div class="mb-2">
+        <label>Descripción:</label>
+        <textarea name="descripcion" class="form-control"></textarea>
+    </div>
+    <div class="mb-2">
+        <label>Cantidad:</label>
+        <textarea name="cantidad" class="form-control"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Registrar Venta</button>
+</form>
+        @php
+            $total = 0;
+            $vendido = 0;            
+        @endphp
+    @foreach($ventas as $venta)
+        @php
+            $total += $venta->monto;
+        @endphp
+        @php
+            $vendido += $venta->cantidad;
+            $ganado = $total-6400;
+        @endphp
+    @endforeach
+<h4>Total recaudado: {{ $total }}Bs</h4>
+<h4>Total Ganancia: {{ $ganado }}Bs</h4>
+<h4>Juegos vendidos: {{ $vendido }}</h4>
+
+<!-- Tabla de ventas -->
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Tipo</th>
+            <th>Fecha</th>
+            <th>Monto</th>
+            <th>Vendedor</th>
+            <th>Descripción</th>
+            <th>Cantidad</th>
+        </tr>
+    </thead>
+    <tbody>        
+        @foreach($ventas as $venta)
+        <tr>
+            <td>{{ $venta->idventa }}</td>
+            <td>{{ $venta->tipo_venta }}</td>
+            <td>{{ $venta->fecha }}</td>
+            <td>{{ $venta->monto }}</td>
+            <td>{{ $venta->vendedor }}</td>
+            <td>{{ $venta->descripcion }}</td>
+            <td>{{ $venta->cantidad }}</td>
+        </tr>
+        @php
+            $total += $venta->monto;
+        @endphp
+        @php
+            $vendido += $venta->cantidad;
+        @endphp
+        @endforeach
+    </tbody>
+</table>
+
+</body>
+</html>
+

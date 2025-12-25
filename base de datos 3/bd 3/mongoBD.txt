@@ -1,0 +1,46 @@
+db.oficial.insertMany([
+{ 
+ci: "20",
+nombre: "Luis Mamani juan", 
+genero: "M",
+fechaNacimiento:"1lp",
+historialGrados:[{ grato:'Sargento',fechaObtencion:'2025-05-15',isntitucion: "Escuela Superior de Sargentos"}]
+},
+{ 
+ci: "10",
+nombre: "Juan Carlos Car", 
+genero: "M",
+fechaNacimiento:"2004-04-12",
+historialGrados:[{ grato:'Sargento',fechaObtencion:'2025-05-15',isntitucion: "Academia Nacional de Policias"}]
+}
+])
+
+
+
+db.oficial.updateOne(
+{"ci":"10"},
+{
+$set:{
+"nombre":"Carlos Mendoza",
+"genero":"A",
+"fechaNacimiento":"1999-01-01"
+
+}}
+
+)
+
+CONSULTAS.
+
+db.oficial.find(
+{
+"historialGrados.grato":"Sargento"},
+{ nombre: 1, _id:0}
+).pretty()
+
+
+db.oficial.find({
+"historialGrados":{
+$elemMatch:{"grato":"Sargento",
+"isntitucion":"Academia Nacional de Policias"
+}
+}})
